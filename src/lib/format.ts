@@ -21,6 +21,8 @@ export function modeIconLabel(mode: TravelMode): string {
       return "Car";
     case "CYCLING":
       return "Bike";
+    case "TRANSIT":
+      return "Transit";
   }
 }
 

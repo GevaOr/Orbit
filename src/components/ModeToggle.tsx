@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Bike, Car, Footprints } from "lucide-react";
+import { Bike, Car, Footprints, Train } from "lucide-react";
 import { MODE_LABELS, TRAVEL_MODES, type TravelMode } from "@/lib/types";
 import { useOrbitStore } from "@/store/useOrbitStore";
 
@@ -9,6 +9,7 @@ const ICONS: Record<TravelMode, ReactNode> = {
   WALKING: <Footprints className="h-3.5 w-3.5" />,
   DRIVING: <Car className="h-3.5 w-3.5" />,
   CYCLING: <Bike className="h-3.5 w-3.5" />,
+  TRANSIT: <Train className="h-3.5 w-3.5" />,
 };
 
 export function ModeToggle() {

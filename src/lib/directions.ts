@@ -83,6 +83,7 @@ export function cacheKey(
   origin: LatLng,
   destination: LatLng,
   mode: TravelMode,
+  departureTime?: Date,
 ): string {
   return [
     CACHE_VERSION,
@@ -91,6 +92,7 @@ export function cacheKey(
     destination.lat.toFixed(5),
     destination.lng.toFixed(5),
     mode,
+    departureTime?.getTime(),
   ].join("|");
 }
 
@@ -118,9 +120,10 @@ export async function fetchRoute(
   origin: LatLng,
   destination: LatLng,
   mode: TravelMode,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  departureTime?: Date
 ): Promise<RouteMetrics | null> {
-  const key = cacheKey(origin, destination, mode);
+  const key = cacheKey(origin, destination, mode, departureTime);
   
   // Check cache first
   if (memoryCache.has(key)) {
@@ -134,6 +137,10 @@ export async function fetchRoute(
     toLng: String(destination.lng),
     mode,
   });
+  
+  if (departureTime) {
+    params.set('time', String(departureTime.getTime()));
+  }
 
   const maxRetries = REQUEST_CONFIG.retry.maxAttempts;
   const baseDelay = REQUEST_CONFIG.retry.baseDelay;
@@ -203,11 +210,12 @@ export async function fetchRoutesForModes(
   destination: LatLng,
   modes: TravelMode[],
   signal?: AbortSignal,
+  departureTime?: Date,
 ): Promise<Partial<Record<TravelMode, RouteMetrics | null>>> {
   const results = await Promise.all(
     modes.map(async (mode) => {
       try {
-        const metrics = await fetchRoute(origin, destination, mode, signal);
+        const metrics = await fetchRoute(origin, destination, mode, signal, departureTime);
         return [mode, metrics] as const;
       } catch (err) {
         // Don't treat AbortError as a failure - just return null

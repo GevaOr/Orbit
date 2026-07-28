@@ -1,5 +1,5 @@
 /** Free-stack modes (OSRM). Global public transit isn't available without a paid feed. */
-export type TravelMode = "WALKING" | "DRIVING" | "CYCLING";
+export type TravelMode = "WALKING" | "DRIVING" | "CYCLING" | "TRANSIT";
 
 export type LatLng = {
   lat: number;
@@ -21,6 +21,16 @@ export type RouteMetrics = {
   durationSeconds: number;
   path: LatLng[];
   summary?: string;
+  transitDetails?: TransitLeg[];
+};
+
+export type TransitLeg = {
+  mode: string;
+  route: string;
+  from: string;
+  to: string;
+  departure: string;
+  arrival: string;
 };
 
 export type Destination = Place & {
@@ -311,23 +321,25 @@ export const MODE_LABELS: Record<TravelMode, string> = {
   WALKING: "Walk",
   DRIVING: "Car",
   CYCLING: "Bike",
+  TRANSIT: "Public Transport"
 };
 
 export const MODE_COLORS: Record<TravelMode, string> = {
   WALKING: "#22c55e",
   DRIVING: "#3381ff",
   CYCLING: "#a855f7",
+  TRANSIT: "#c5b808",
 };
 
 /**
  * FOSSGIS OSRM instances (free, multi-profile).
  * project-osrm.org only hosts car — foot/bike there return car times.
  * Path still contains `/driving/` by OSRM convention; the host path selects the profile.
- * 
+ *
  * Note: These endpoints are now configurable via src/lib/config.ts
  * and can be overridden via environment variables for self-hosting.
  */
-export const OSRM_ENDPOINTS: Record<TravelMode, string> = {
+export const OSRM_ENDPOINTS: Record<Exclude<TravelMode, 'TRANSIT'>, string> = {
   WALKING: "https://routing.openstreetmap.de/routed-foot/route/v1/driving",
   DRIVING: "https://routing.openstreetmap.de/routed-car/route/v1/driving",
   CYCLING: "https://routing.openstreetmap.de/routed-bike/route/v1/driving",
