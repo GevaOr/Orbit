@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { GET as getRoute } from "@/app/api/route/route";
 import { GET as getSearch } from "@/app/api/search/route";
 import { GET as getReverse } from "@/app/api/reverse/route";
-import { GET as getPois } from "@/app/api/pois/route";
+
 
 afterEach(() => {
   vi.unstubAllGlobals();

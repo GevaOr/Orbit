@@ -11,10 +11,12 @@
 - **20+ POI categories** — schools, shops, restaurants, banks, and more
 - **Interactive map** — click to pin places, explore POIs, view route lines
 - **Dark mode** — system preference detection with manual toggle
-- **Offline-first state** — your places persist in localStorage
+- **Locally persisted state** — your places persist in localStorage
 - **Privacy-focused** — no tracking; geocoding and routing go through your own server-side proxies
 
 ## Quick Start
+
+**Prerequisite:** Node.js 20.9 or later.
 
 ```bash
 git clone https://github.com/GevaOr/orbit.git
@@ -29,7 +31,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Layer | Technology |
 |-------|------------|
-| Framework | Next.js 15 (App Router) |
+| Framework | Next.js 16 (App Router) |
 | Maps | MapLibre GL + OpenFreeMap tiles |
 | State | Zustand |
 | Routing | OSRM (FOSSGIS) |
@@ -58,13 +60,14 @@ npm start   # self-hosted production server
 
 ## Configuration
 
-No configuration is required for the defaults. Optional overrides for self-hosting:
+No configuration is required for the defaults. To configure an optional deployment setting, copy the example file:
 
 ```bash
 cp .env.example .env.local
-# OSRM_BASE_URL=...
-# NOMINATIM_BASE_URL=...
 ```
+
+- `NEXT_PUBLIC_BASE_PATH` — URL subpath for a deployment such as `https://example.com/orbit`. Set it before `npm run build`; values prefixed `NEXT_PUBLIC_` are embedded in the browser bundle.
+- `DISABLE_RATE_LIMITING` — disables the in-memory API rate limiter. Use it only for local development or tests; **never set it in production**.
 
 ## Development
 

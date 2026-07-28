@@ -74,11 +74,7 @@ export function MapView() {
 
   // Load OSM POIs for the selected category in the current map bounds
   useEffect(() => {
-    if (!poiCategory || !mapReady) {
-      setPois([]);
-      setPoisLoading(false);
-      return;
-    }
+    if (!poiCategory || !mapReady) return;
 
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -240,7 +236,6 @@ export function MapView() {
       { padding: 72, duration: 600 },
     );
     // placesKey encodes source + visible destination locations
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placesKey]);
 
   // Focus active destination + source when selection changes (not on route refresh)
@@ -266,7 +261,6 @@ export function MapView() {
       { padding: 96, duration: 500 },
     );
     // Intentionally omit `source` / `activeDestLocation` objects — keyed on ids/coords above
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     source?.id,
     source?.location.lat,
@@ -432,7 +426,10 @@ export function MapView() {
           count={pois.length}
           onSelectAction={(id) => {
             setPoiCategory(id);
-            if (!id) setPois([]);
+            if (!id) {
+              setPois([]);
+              setPoisLoading(false);
+            }
           }}
         />
       </div>

@@ -8,7 +8,6 @@ import {
   isTravelMode,
   mapOsrmResponse,
   fetchOsrmRoute,
-  type OsrmResponse,
 } from "@/lib/osrm";
 import { isValidLatLng } from "@/lib/validation";
 
@@ -18,7 +17,7 @@ export const runtime = "nodejs";
 const RATE_LIMIT_ENDPOINT = "route";
 
 export async function GET(req: NextRequest) {
-  // Rate limiting
+
   // In development, use a unique identifier per request to avoid rate limiting
   const ip = process.env.NODE_ENV === 'production'
     ? (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown")
@@ -75,7 +74,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // Use the new fetch function with retry and fallback
+
     const data = await fetchOsrmRoute(modeParam, from, to, USER_AGENT);
     const route = mapOsrmResponse(data);
     
@@ -92,7 +91,7 @@ export async function GET(req: NextRequest) {
       NextResponse.json({ route, mode: modeParam })
     );
     
-    // Add rate limit headers
+
     Object.entries(getRateLimitHeaders(RATE_LIMIT_ENDPOINT, ip)).forEach(([key, value]) => {
       response.headers.set(key, value);
     });

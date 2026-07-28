@@ -35,7 +35,6 @@ export function OrbitApp() {
       routeControllerRef.current = null;
     };
     // Only on initial hydrate
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
 
   useEffect(() => {

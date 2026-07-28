@@ -17,16 +17,13 @@ type NominatimReverse = NominatimPlace & { error?: string };
 // Rate limit: 10 requests per minute per IP (Nominatim has strict limits)
 const RATE_LIMIT_ENDPOINT = "reverse";
 
-/**
- * Fetch from Nominatim reverse geocoding with retry and fallback support
- */
 async function fetchNominatimReverse(
   lat: number,
   lng: number,
   signal?: AbortSignal
 ): Promise<NominatimReverse> {
   const endpoints = [NOMINATIM_CONFIG.primary, ...NOMINATIM_CONFIG.fallback];
-  const timeout = 10000; // 10 seconds
+  const timeout = 10000;
   const maxRetries = 2;
   
   let lastError: Error | null = null;
@@ -49,9 +46,9 @@ async function fetchNominatimReverse(
         
         const url = `${baseUrl}/reverse?${params.toString()}`;
         
-        // Validate host
+        // Prevent SSRF through configured Nominatim endpoints.
         if (!isAllowedApiHost(url)) {
-          continue; // Skip non-allowlisted hosts
+          continue;
         }
         
         const res = await fetch(url, {
@@ -68,18 +65,17 @@ async function fetchNominatimReverse(
         if (!res.ok) {
           const errorText = await res.text().catch(() => "Unknown error");
           lastError = new Error(`Nominatim error (${res.status}): ${errorText}`);
-          continue; // Try next endpoint
+          continue;
         }
         
         return await res.json();
         
       } catch (err) {
         lastError = err instanceof Error ? err : new Error(String(err));
-        continue; // Try next endpoint
+        continue;
       }
     }
-    
-    // Wait before retrying all endpoints
+
     if (attempt < maxRetries) {
       await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
     }
@@ -89,11 +85,9 @@ async function fetchNominatimReverse(
 }
 
 export async function GET(req: NextRequest) {
-  // Rate limiting (strict for Nominatim)
-  // In development, use a unique identifier per request to avoid rate limiting
   const ip = process.env.NODE_ENV === 'production'
     ? (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown")
-    : `dev-${Date.now()}`; // Unique per request in dev to avoid rate limiting
+    : `dev-${Date.now()}`;
   
   const rateLimit = checkRateLimit(RATE_LIMIT_ENDPOINT, ip);
   
@@ -137,8 +131,7 @@ export async function GET(req: NextRequest) {
         location,
       };
       const response = withSecurityHeaders(NextResponse.json({ result: fallback }));
-      
-      // Add rate limit headers
+
       Object.entries(getRateLimitHeaders(RATE_LIMIT_ENDPOINT, ip)).forEach(([key, value]) => {
         response.headers.set(key, value);
       });
@@ -153,8 +146,7 @@ export async function GET(req: NextRequest) {
     });
 
     const response = withSecurityHeaders(NextResponse.json({ result }));
-    
-    // Add rate limit headers
+
     Object.entries(getRateLimitHeaders(RATE_LIMIT_ENDPOINT, ip)).forEach(([key, value]) => {
       response.headers.set(key, value);
     });

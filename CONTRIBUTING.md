@@ -35,7 +35,7 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/orbit.git
+git clone https://github.com/GevaOr/orbit.git
 cd orbit
 
 # Install dependencies
@@ -85,10 +85,10 @@ Example: `feat: add dark mode toggle button`
 
 ## Recognition
 
-All contributors will be recognized in the project's CONTRIBUTORS file and release notes.
+Contributors may be recognized in release notes.
 
 ## Questions?
 
-Ask in the [Discussions](https://github.com/yourusername/orbit/discussions) section!
+Ask in the [Discussions](https://github.com/GevaOr/orbit/discussions) section!
 
 Thank you for contributing to Orbit! 🚀

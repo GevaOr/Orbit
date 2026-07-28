@@ -11,8 +11,8 @@ type AddressInputProps = {
   valueLabel?: string;
   /** Optional short secondary line (neighbourhood, city) */
   valueSubtext?: string;
-  onSelect: (place: Omit<Place, "id">) => void;
-  onClear?: () => void;
+  onSelectAction: (place: Omit<Place, "id">) => void;
+  onClearAction?: () => void;
   icon?: "source" | "search";
 };
 
@@ -21,8 +21,8 @@ export function AddressInput({
   placeholder = "Search address or place…",
   valueLabel,
   valueSubtext,
-  onSelect,
-  onClear,
+  onSelectAction,
+  onClearAction,
   icon = "search",
 }: AddressInputProps) {
   const listId = useId();
@@ -37,16 +37,9 @@ export function AddressInput({
   // Debounced Nominatim search via our free proxy
   useEffect(() => {
     const q = query.trim();
-    if (q.length < 2) {
-      setResults([]);
-      setLoading(false);
-      setError(null);
-      return;
-    }
+    if (q.length < 2) return;
 
     let cancelled = false;
-    setLoading(true);
-    setError(null);
 
     const timer = window.setTimeout(async () => {
       try {
@@ -92,7 +85,7 @@ export function AddressInput({
 
   const pick = useCallback(
     (item: SearchResult) => {
-      onSelect({
+      onSelectAction({
         name: item.name,
         address: item.address,
         location: item.location,
@@ -103,7 +96,7 @@ export function AddressInput({
       setOpen(false);
       setActiveIndex(-1);
     },
-    [onSelect],
+    [onSelectAction],
   );
 
   // When a value is already selected (e.g. single source), hide the search box
@@ -129,10 +122,10 @@ export function AddressInput({
               </p>
             ) : null}
           </div>
-          {onClear && (
+          {onClearAction && (
             <button
               type="button"
-              onClick={onClear}
+              onClick={onClearAction}
               className="rounded-md p-1 text-slate-400 transition hover:bg-white hover:text-slate-700"
               aria-label="Clear and change"
               title="Clear and choose a different place"
@@ -161,8 +154,18 @@ export function AddressInput({
               aria-controls={listId}
               aria-autocomplete="list"
               onChange={(e) => {
-                setQuery(e.target.value);
+                const nextQuery = e.target.value;
+                setQuery(nextQuery);
                 setOpen(true);
+                if (nextQuery.trim().length < 2) {
+                  setResults([]);
+                  setLoading(false);
+                  setError(null);
+                  setActiveIndex(-1);
+                } else {
+                  setLoading(true);
+                  setError(null);
+                }
               }}
               onFocus={() => {
                 if (results.length) setOpen(true);

@@ -19,15 +19,12 @@ export const runtime = "nodejs";
 // Rate limit: 5 requests per minute per IP (Overpass has strict limits)
 const RATE_LIMIT_ENDPOINT = "pois";
 
-/**
- * Fetch from Overpass with retry and fallback support
- */
 async function fetchOverpass(
   query: string,
   signal?: AbortSignal
 ): Promise<OverpassResponse> {
   const endpoints = [OVERPASS_CONFIG.primary, ...OVERPASS_CONFIG.fallback];
-  const timeout = OVERPASS_CONFIG.timeout * 1000; // Convert to ms
+  const timeout = OVERPASS_CONFIG.timeout * 1000;
   const maxRetries = 2;
   
   let lastError: Error | null = null;
@@ -57,18 +54,17 @@ async function fetchOverpass(
         if (!res.ok) {
           const errorText = await res.text().catch(() => "Unknown error");
           lastError = new Error(`Overpass error (${res.status}): ${errorText}`);
-          continue; // Try next endpoint
+          continue;
         }
         
         return await res.json();
         
       } catch (err) {
         lastError = err instanceof Error ? err : new Error(String(err));
-        continue; // Try next endpoint
+        continue;
       }
     }
-    
-    // Wait before retrying all endpoints
+
     if (attempt < maxRetries) {
       await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
     }
@@ -78,11 +74,9 @@ async function fetchOverpass(
 }
 
 export async function GET(req: NextRequest) {
-  // Rate limiting (strict for Overpass)
-  // In development, use a unique identifier per request to avoid rate limiting
   const ip = process.env.NODE_ENV === 'production'
     ? (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown")
-    : `dev-${Date.now()}`; // Unique per request in dev to avoid rate limiting
+    : `dev-${Date.now()}`;
   
   const rateLimit = checkRateLimit(RATE_LIMIT_ENDPOINT, ip);
   
@@ -125,8 +119,7 @@ export async function GET(req: NextRequest) {
   const query = buildOverpassQuery(category, bbox);
 
   try {
-    // Validate that we're only calling allowlisted hosts
-    // Check the primary endpoint (the one we'll actually use)
+    // Prevent SSRF through configured Overpass endpoints.
     if (!isAllowedApiHost(OVERPASS_CONFIG.primary)) {
       throw new Error("Overpass endpoint not in allowlist");
     }
@@ -141,8 +134,7 @@ export async function GET(req: NextRequest) {
         count: pois.length,
       })
     );
-    
-    // Add rate limit headers
+
     Object.entries(getRateLimitHeaders(RATE_LIMIT_ENDPOINT, ip)).forEach(([key, value]) => {
       response.headers.set(key, value);
     });

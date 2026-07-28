@@ -37,7 +37,7 @@ class LruCache<K, V> {
   }
   
   set(key: K, value: V): void {
-    // Remove existing key from access order
+
     const index = this.accessOrder.indexOf(key);
     if (index > -1) {
       this.accessOrder.splice(index, 1);
@@ -75,7 +75,7 @@ class LruCache<K, V> {
   }
 }
 
-// Use configured cache size or default to 1000
+
 const cacheMaxSize = REQUEST_CONFIG.cache.maxSize;
 const memoryCache = new LruCache<string, RouteMetrics | null>(cacheMaxSize);
 
@@ -100,9 +100,7 @@ export function clearRouteCache(): void {
   memoryCache.clear();
 }
 
-/**
- * Get cache statistics for debugging
- */
+
 export function getCacheStats() {
   return {
     size: memoryCache.size,
@@ -125,7 +123,7 @@ export async function fetchRoute(
 ): Promise<RouteMetrics | null> {
   const key = cacheKey(origin, destination, mode, departureTime);
   
-  // Check cache first
+
   if (memoryCache.has(key)) {
     return memoryCache.get(key) ?? null;
   }
@@ -156,7 +154,7 @@ export async function fetchRoute(
         REQUEST_CONFIG.timeout.route
       );
       
-      // Combine signals
+
       const combinedSignal = signal || controller.signal;
       
       const res = await fetch(`/api/route?${params.toString()}`, {
@@ -201,7 +199,7 @@ export async function fetchRoute(
     }
   }
   
-  // Should not reach here, but just in case
+
   throw lastError || new Error("Route fetch failed after all retries");
 }
 

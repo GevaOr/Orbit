@@ -4,20 +4,14 @@
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-Instead, please report them by emailing:
-
-📧 **security@orbit.app**
-
-Or use GitHub's [Security Advisory](https://github.com/yourusername/orbit/security/advisories) feature.
-
-### Security Text
+Instead, please [privately report a vulnerability through GitHub Security Advisories](https://github.com/GevaOr/orbit/security/advisories/new).
 
 To maintain the security of Orbit and its users:
 
 - **Do not** create public issues for security vulnerabilities
 - **Do provide** detailed steps to reproduce the vulnerability
 - **Do include** your contact information for follow-up
-- **Do expect** a response within 48 hours
+- **Do include** enough information for maintainers to reproduce the issue
 
 ## Supported Versions
 
@@ -34,7 +28,7 @@ Orbit follows these security best practices:
 
 - **Input Validation**: All user inputs are validated and sanitized
 - **SSRF Protection**: External API calls use allowlisted hosts only
-- **CSP Headers**: Content Security Policy prevents XSS attacks
+- **CSP Headers**: An app-wide Content Security Policy limits permitted resources
 - **No Tracking**: Zero analytics or user tracking
 - **Client-Side Only**: No server-side data storage
 - **HTTPS Everywhere**: All API calls use encrypted connections
@@ -43,11 +37,10 @@ Orbit follows these security best practices:
 
 When we receive a security bug report, we will:
 
-1. Acknowledge receipt within 48 hours
-2. Work with you to understand and validate the issue
+1. Acknowledge and validate the report through GitHub Security Advisories
+2. Work with the reporter to understand and reproduce the issue
 3. Develop and test a fix
-4. Release the fix in the next version
-5. Publicly disclose the vulnerability (if appropriate)
+4. Publish a release and disclosure when a fix is available
 
 ## Credits
 

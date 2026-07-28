@@ -14,20 +14,15 @@ export type OsrmResponse = {
   }>;
 };
 
-/**
- * Get OSRM endpoint for a given mode, with fallback support
- */
 export function getOsrmEndpoint(mode: TravelMode): string[] {
   const endpoints: string[] = [];
-  
-  // Add primary endpoint
+
   const primary = OSRM_CONFIG.primary[mode.toLowerCase() as keyof typeof OSRM_CONFIG.primary];
   if (primary) endpoints.push(primary);
-  
-  // Add fallback endpoints
+
   const fallback = OSRM_CONFIG.fallback[mode.toLowerCase() as keyof typeof OSRM_CONFIG.fallback];
   if (fallback) endpoints.push(fallback);
-  
+
   return endpoints;
 }
 
@@ -35,17 +30,12 @@ export function isTravelMode(value: string | null): value is TravelMode {
   return value === "WALKING" || value === "DRIVING" || value === "CYCLING";
 }
 
-/**
- * Sleep for a specified number of milliseconds
- */
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/**
- * Build a safe OSRM URL from mode and coordinates.
- * Uses the primary endpoint from config.
- */
+
 export function buildOsrmUrl(
   mode: TravelMode,
   from: LatLng,
@@ -57,9 +47,7 @@ export function buildOsrmUrl(
   return `${endpoint}/${coords}?overview=full&geometries=geojson`;
 }
 
-/**
- * Fetch route from OSRM with retry and fallback support
- */
+
 export async function fetchOsrmRoute(
   mode: TravelMode,
   from: LatLng,
@@ -76,13 +64,13 @@ export async function fetchOsrmRoute(
   let lastError: Error | null = null;
   
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    // Try each endpoint
+
     for (const endpoint of endpoints) {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), timeout);
         
-        // Combine signals
+
         const combinedSignal = signal || controller.signal;
         
         const coords = `${from.lng},${from.lat};${to.lng},${to.lat}`;
@@ -102,30 +90,29 @@ export async function fetchOsrmRoute(
         if (!response.ok) {
           const errorText = await response.text().catch(() => "Unknown error");
           lastError = new Error(`OSRM error (${response.status}): ${errorText}`);
-          continue; // Try next endpoint
+          continue;
         }
         
         return await response.json();
         
       } catch (err) {
         lastError = err instanceof Error ? err : new Error(String(err));
-        // Try next endpoint
         continue;
       }
     }
     
-    // If we've tried all endpoints, wait before retrying
+
     if (attempt < maxRetries) {
       const delay = baseDelay * Math.pow(backoffMultiplier, attempt);
       await sleep(delay);
     }
   }
   
-  // All attempts failed
+
   throw lastError || new Error("All OSRM endpoints failed");
 }
 
-/** Map a successful OSRM JSON body to our RouteMetrics (or null if no route). */
+
 export function mapOsrmResponse(data: OsrmResponse): RouteMetrics | null {
   if (data.code !== "Ok" || !data.routes?.[0]) return null;
 

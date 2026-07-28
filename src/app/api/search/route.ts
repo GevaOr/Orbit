@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { USER_AGENT, NOMINATIM_CONFIG } from "@/lib/config";
-import { parseNumberParam } from "@/lib/http";
+
 import { withSecurityHeaders, isAllowedApiHost } from "@/lib/security";
 import { checkRateLimit, rateLimitExceededResponse, getRateLimitHeaders } from "@/lib/rateLimit";
 import {
@@ -15,9 +15,6 @@ export const runtime = "nodejs";
 // Rate limit: 10 requests per minute per IP (Nominatim has strict limits)
 const RATE_LIMIT_ENDPOINT = "search";
 
-/**
- * Fetch from Nominatim with retry and fallback support
- */
 async function fetchNominatimSearch(
   query: string,
   signal?: AbortSignal
@@ -46,9 +43,9 @@ async function fetchNominatimSearch(
         
         const url = `${baseUrl}/search?${params.toString()}`;
         
-        // Validate host
+        // Prevent SSRF through configured Nominatim endpoints.
         if (!isAllowedApiHost(url)) {
-          continue; // Skip non-allowlisted hosts
+          continue;
         }
         
         const res = await fetch(url, {
@@ -65,7 +62,7 @@ async function fetchNominatimSearch(
         if (!res.ok) {
           const errorText = await res.text().catch(() => "Unknown error");
           lastError = new Error(`Nominatim error (${res.status}): ${errorText}`);
-          continue; // Try next endpoint
+          continue;
         }
         
         const data = await res.json();
@@ -78,11 +75,10 @@ async function fetchNominatimSearch(
         
       } catch (err) {
         lastError = err instanceof Error ? err : new Error(String(err));
-        continue; // Try next endpoint
+        continue;
       }
     }
-    
-    // Wait before retrying all endpoints
+
     if (attempt < maxRetries) {
       await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
     }
@@ -92,11 +88,9 @@ async function fetchNominatimSearch(
 }
 
 export async function GET(req: NextRequest) {
-  // Rate limiting (strict for Nominatim)
-  // In development, use a unique identifier per request to avoid rate limiting
   const ip = process.env.NODE_ENV === 'production'
     ? (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown")
-    : `dev-${Date.now()}`; // Unique per request in dev to avoid rate limiting
+    : `dev-${Date.now()}`;
   
   const rateLimit = checkRateLimit(RATE_LIMIT_ENDPOINT, ip);
   
@@ -126,8 +120,7 @@ export async function GET(req: NextRequest) {
     );
 
     const response = withSecurityHeaders(NextResponse.json({ results }));
-    
-    // Add rate limit headers
+
     Object.entries(getRateLimitHeaders(RATE_LIMIT_ENDPOINT, ip)).forEach(([key, value]) => {
       response.headers.set(key, value);
     });

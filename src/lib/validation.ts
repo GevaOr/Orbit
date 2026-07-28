@@ -45,7 +45,6 @@ export function parseBBox(params: {
  */
 export function sanitizeSearchQuery(raw: string | null | undefined): string | null {
   if (raw == null) return null;
-  // eslint-disable-next-line no-control-regex
   const cleaned = raw.replace(/[\u0000-\u001F\u007F]/g, "").trim();
   if (cleaned.length < 2) return null;
   if (cleaned.length > MAX_SEARCH_QUERY_LENGTH) {
@@ -58,7 +57,6 @@ export function sanitizePreferredName(
   raw: string | null | undefined,
 ): string | undefined {
   if (raw == null) return undefined;
-  // eslint-disable-next-line no-control-regex
   const cleaned = raw.replace(/[\u0000-\u001F\u007F]/g, "").trim();
   if (!cleaned) return undefined;
   return cleaned.slice(0, MAX_PREFERRED_NAME_LENGTH);

@@ -70,15 +70,15 @@ export function Sidebar() {
                 ? source.address
                 : undefined
             }
-            onSelect={handleSource}
-            onClear={source ? () => setSource(null) : undefined}
+            onSelectAction={handleSource}
+            onClearAction={source ? () => setSource(null) : undefined}
             icon="source"
           />
 
           <AddressInput
             label="Add destination"
             placeholder="School, supermarket, address…"
-            onSelect={handleDestination}
+            onSelectAction={handleDestination}
           />
 
           <div>

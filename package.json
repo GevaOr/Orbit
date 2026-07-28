@@ -1,19 +1,39 @@
 {
   "name": "orbit",
   "version": "0.9.0-beta",
-  "private": false,
+  "description": "Compare walking, driving, and cycling times from one location to multiple destinations.",
+  "private": true,
+  "license": "MIT",
+  "author": "Geva Or",
+  "homepage": "https://github.com/GevaOr/orbit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GevaOr/orbit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/GevaOr/orbit/issues"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.24",
+      "sharp": "0.35.3"
+    }
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",
     "maplibre-gl": "^4.7.1",
-    "next": "^15.1.3",
+    "next": "^16.2.12",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-map-gl": "^7.1.8",
@@ -25,12 +45,12 @@
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
     "autoprefixer": "^10.4.20",
-    "eslint": "^9.17.0",
-    "eslint-config-next": "^15.1.3",
+    "eslint": "^10.8.0",
     "husky": "^9.1.7",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2",
+    "typescript-eslint": "^8.65.0",
     "vitest": "^3.0.5"
   }
 }

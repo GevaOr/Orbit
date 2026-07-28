@@ -94,6 +94,7 @@ npm run lint
 - Write TypeScript types for new features
 - Add tests for new functionality
 - Keep changes minimal and focused
+- Use comments only to explain non-obvious decisions, constraints, invariants, or tradeoffs; do not narrate self-evident code
 - Use descriptive commit messages
 
 ❌ **Don't:**

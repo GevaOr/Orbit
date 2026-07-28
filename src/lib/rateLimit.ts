@@ -6,8 +6,7 @@
  * For serverless (Vercel/Next.js), this provides basic protection.
  */
 
-const DEFAULT_WINDOW_MS = 60 * 1000; // 1 minute
-const DEFAULT_MAX_REQUESTS = 30; // requests per window
+
 
 interface RateLimitEntry {
   count: number;
@@ -83,7 +82,7 @@ export function checkRateLimit(
   const now = Date.now();
   const key = `${endpoint}:${identifier}`;
   
-  // Disable rate limiting in development for easier testing
+
   if (!isRateLimitingEnabled()) {
     return { allowed: true, remaining: config.maxRequests, resetAt: now + config.windowMs };
   }
@@ -96,7 +95,7 @@ export function checkRateLimit(
   const entry = rateLimitStore.get(key);
   
   if (!entry || now >= entry.resetAt) {
-    // New window
+
     rateLimitStore.set(key, {
       count: 1,
       resetAt: now + config.windowMs,
@@ -104,12 +103,12 @@ export function checkRateLimit(
     return { allowed: true, remaining: config.maxRequests - 1, resetAt: now + config.windowMs };
   }
   
-  // Existing window
+
   if (entry.count >= config.maxRequests) {
     return { allowed: false, remaining: 0, resetAt: entry.resetAt };
   }
   
-  // Increment count
+
   entry.count++;
   rateLimitStore.set(key, entry);
   
@@ -120,9 +119,7 @@ export function checkRateLimit(
   };
 }
 
-/**
- * Get rate limit headers for response
- */
+
 export function getRateLimitHeaders(
   endpoint: EndpointName,
   identifier: string = 'global'
